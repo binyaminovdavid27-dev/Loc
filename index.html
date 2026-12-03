@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>html,body,#map{height:100%;margin:0}</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const app = initializeApp({ databaseURL: "https://loc-tracker-60d61-default-rtdb.europe-west1.firebasedatabase.app" });
+const db = getDatabase(app);
+const secret = "david-tracker-777"; // ТУТ ТВОЙ СЕКРЕТ
+const map = L.map('map').setView([55.75, 37.61], 4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+const m = {};
+onValue(ref(db, `devices/${secret}`), snap => {
+  const all = snap.val() || {};
+  for (const [dev, p] of Object.entries(all)) {
+    const ll = [p.lat, p.lng];
+    const pop = `${dev}<br>${new Date(p.ts).toLocaleTimeString()}`;
+    if (m[dev]) m[dev].setLatLng(ll).setPopupContent(pop);
+    else m[dev] = L.marker(ll).addTo(map).bindPopup(pop);
+  }
+});
+</script>
+</body>
+</html>
