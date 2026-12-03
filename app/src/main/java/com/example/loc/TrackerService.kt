@@ -32,10 +32,16 @@ class TrackerService : Service() {
     }
 
     override fun onStartCommand(i: Intent?, f: Int, s: Int): Int {
-        startForeground(1, notif())
-        val req = LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 20_000L).build()
-        try { fused.requestLocationUpdates(req, cb, mainLooper) } catch (_: SecurityException) { stopSelf() }
-        return START_STICKY
+    val notification = notif()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(1, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+    } else {
+        startForeground(1, notification)
+    }
+    
+    val req = LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 20_000L).build()
+    try { fused.requestLocationUpdates(req, cb, mainLooper) } catch (_: SecurityException) { stopSelf() }
+    return START_STICKY
     }
 
     private fun push(loc: Location) {
